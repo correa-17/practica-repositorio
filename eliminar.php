@@ -3,7 +3,7 @@ include "conexion.php";
 
 $id = $_GET['id'];
 
-$sql = "DELETE FROM categoria WHERE id=$id";
+$sql = "DELETE FROM proveedores WHERE id=$id";
 
 $conn->query($sql);
 

@@ -1,2 +1,652 @@
-<h1>Versión 2</h1>
-<p>Tercera versión del archivo</p>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NeoCRUD | Gestión de Clientes Élite</title>
+    <!-- Google Fonts + Font Awesome 6 (free) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 30%, #0B1120, #0A0F1C);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* fondo sutil con partículas (efecto glass premium) */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* contenedor principal GLASSMORPHIC */
+        .glass-panel {
+            background: rgba(15, 25, 45, 0.55);
+            backdrop-filter: blur(16px);
+            border-radius: 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(255, 255, 255, 0.1) inset;
+            padding: 2rem 2rem 2rem 2rem;
+            width: 100%;
+            max-width: 1300px;
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        /* header elegante */
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFFFFF, #A0C0FF, #6C8CFF);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hero h1 i {
+            background: none;
+            background-clip: unset;
+            -webkit-background-clip: unset;
+            color: #6C8CFF;
+            font-size: 2.5rem;
+            text-shadow: 0 0 8px rgba(108,140,255,0.4);
+        }
+
+        .hero p {
+            color: #B0C4FF;
+            margin-top: 0.5rem;
+            font-weight: 400;
+            font-size: 1rem;
+        }
+
+        /* barra de acciones - botones premium */
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn-pro {
+            background: rgba(20, 30, 55, 0.7);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.9rem 1.8rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            color: white;
+            cursor: pointer;
+            transition: 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-pro i {
+            font-size: 1.2rem;
+        }
+
+        .btn-pro:hover {
+            transform: translateY(-3px);
+            background: rgba(40, 55, 90, 0.85);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-insert { background: linear-gradient(95deg, #0F5C2F, #1E8E4A); border: none; }
+        .btn-show { background: linear-gradient(95deg, #126E8C, #1C9ECE); border: none; }
+        .btn-update { background: linear-gradient(95deg, #B1620C, #E68A2E); border: none; color: #1E1A0A; }
+        .btn-delete { background: linear-gradient(95deg, #9B2C2C, #C23B3B); border: none; }
+
+        /* tabla moderna y responsive */
+        .table-wrapper {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 1.8rem;
+            padding: 0.2rem;
+            overflow-x: auto;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .client-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            color: #EFF3FF;
+        }
+
+        .client-table th {
+            text-align: left;
+            padding: 1.2rem 1rem;
+            background: rgba(10, 20, 35, 0.7);
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #B8D0FF;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .client-table td {
+            padding: 1rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            vertical-align: middle;
+        }
+
+        .client-table tr {
+            transition: 0.2s;
+        }
+
+        .client-table tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* badges para ID y acciones */
+        .id-badge {
+            background: rgba(108, 140, 255, 0.2);
+            border-radius: 40px;
+            padding: 0.2rem 0.8rem;
+            font-family: monospace;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+            color: #C7DCFF;
+        }
+
+        .action-icons i {
+            font-size: 1.3rem;
+            margin: 0 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            opacity: 0.7;
+        }
+
+        .action-icons i.fa-pen { color: #FFB347; }
+        .action-icons i.fa-trash-alt { color: #FF6B6B; }
+        .action-icons i:hover { opacity: 1; transform: scale(1.1); }
+
+        /* modales elegantes */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-card {
+            background: rgba(18, 28, 45, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 2rem;
+            max-width: 500px;
+            width: 90%;
+            padding: 2rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 30px 40px rgba(0,0,0,0.5);
+            transform: scale(0.95);
+            transition: 0.2s;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #BFD6FF;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(0,0,0,0.4);
+            color: white;
+            font-size: 1rem;
+            font-family: 'Inter', monospace;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: #6C8CFF;
+            box-shadow: 0 0 0 2px rgba(108,140,255,0.3);
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 2rem;
+        }
+
+        .btn-modal {
+            padding: 0.6rem 1.4rem;
+            border-radius: 40px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-confirm {
+            background: #2A5F8F;
+            color: white;
+        }
+
+        .btn-confirm:hover { background: #1C7ED6; }
+        .btn-cancel {
+            background: rgba(255,255,255,0.15);
+            color: #ddd;
+        }
+
+        .btn-cancel:hover { background: rgba(255,255,255,0.3); }
+
+        .empty-row td {
+            text-align: center;
+            padding: 2rem;
+            color: #A0B6E0;
+            font-style: italic;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(16px);
+            padding: 12px 24px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 500;
+            border-left: 4px solid #6C8CFF;
+            z-index: 1100;
+            transform: translateX(120%);
+            transition: 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            font-size: 0.9rem;
+        }
+
+        .toast-msg.show {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 720px) {
+            .glass-panel { padding: 1.2rem; }
+            .hero h1 { font-size: 2rem; }
+            .btn-pro { padding: 0.6rem 1.2rem; font-size: 0.8rem; }
+            .client-table th, .client-table td { padding: 0.8rem 0.6rem; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="glass-panel">
+    <div class="hero">
+        <h1><i class="fas fa-users-viewfinder"></i> CLIENTES ÉLITE</h1>
+        <p>Gestión fluida · Interfaz sublime · CRUD profesional</p>
+    </div>
+
+    <div class="action-bar">
+        <button class="btn-pro btn-insert" id="insertMainBtn"><i class="fas fa-plus-circle"></i> Insertar cliente</button>
+        <button class="btn-pro btn-show" id="showBtn"><i class="fas fa-table-list"></i> Mostrar todos</button>
+        <button class="btn-pro btn-update" id="updateMainBtn"><i class="fas fa-pen-to-square"></i> Actualizar</button>
+        <button class="btn-pro btn-delete" id="deleteMainBtn"><i class="fas fa-trash-can"></i> Eliminar</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="client-table" id="clientTable">
+            <thead>
+                <tr><th>ID</th><th>Nombre completo</th><th>Correo electrónico</th><th>Teléfono</th><th style="width:80px">Acciones</th></tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr class="empty-row"><td colspan="5"><i class="fas fa-database"></i> Sin clientes registrados. Presiona "Insertar"</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL GENÉRICO (INSERT / UPDATE) -->
+<div id="genericModal" class="modal-overlay">
+    <div class="modal-card">
+        <h3 id="modalTitle"><i class="fas fa-user-plus"></i> Nuevo cliente</h3>
+        <div class="input-group"><label>Nombre completo</label><input type="text" id="modalName" placeholder="Ej: Ana María López"></div>
+        <div class="input-group"><label>Correo electrónico</label><input type="email" id="modalEmail" placeholder="cliente@ejemplo.com"></div>
+        <div class="input-group"><label>Teléfono</label><input type="text" id="modalPhone" placeholder="+34 612 345 678"></div>
+        <input type="hidden" id="editId" value="">
+        <div class="modal-buttons">
+            <button class="btn-modal btn-cancel" id="cancelModalBtn">Cancelar</button>
+            <button class="btn-modal btn-confirm" id="confirmModalBtn">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ELIMINAR (simple confirmación) -->
+<div id="deleteModal" class="modal-overlay">
+    <div class="modal-card">
+        <h3><i class="fas fa-triangle-exclamation"></i> Confirmar eliminación</h3>
+        <p style="margin-bottom: 1rem; color:#E0E7FF;">¿Estás seguro de eliminar al cliente <strong id="deleteClientName">---</strong>? Esta acción es irreversible.</p>
+        <div class="modal-buttons">
+            <button class="btn-modal btn-cancel" id="cancelDeleteBtn">Cancelar</button>
+            <button class="btn-modal btn-confirm" id="confirmDeleteBtn" style="background:#B22234;">Eliminar</button>
+        </div>
+    </div>
+</div>
+
+<div id="toastMsg" class="toast-msg">✨ Operación exitosa</div>
+
+<script>
+    // ---------- MODELO DE DATOS ----------
+    let clients = [];
+    let nextId = 1;
+
+    // Cargar datos iniciales de ejemplo (estilo pro pero elegante)
+    const sampleClients = [
+        { id: 1, name: "Victoria Montgomery", email: "victoria@luxcorp.com", phone: "+1 212 555 0923" },
+        { id: 2, name: "Javier Fuentes", email: "jfuentes@innovatech.es", phone: "+34 611 22 44 88" },
+        { id: 3, name: "Mei Lin Wang", email: "mei.wang@global.cn", phone: "+86 138 1234 5678" }
+    ];
+
+    function initData() {
+        clients = [...sampleClients];
+        nextId = clients.length ? Math.max(...clients.map(c => c.id)) + 1 : 1;
+        renderTable();
+    }
+
+    // helpers de persistencia local (opcional, solo para mejorar UX)
+    function saveToLocal() {
+        localStorage.setItem("premium_clients_db", JSON.stringify(clients));
+        localStorage.setItem("premium_nextId", nextId);
+    }
+
+    function loadFromLocal() {
+        const stored = localStorage.getItem("premium_clients_db");
+        if (stored) {
+            try {
+                clients = JSON.parse(stored);
+                const storedId = localStorage.getItem("premium_nextId");
+                if(storedId) nextId = parseInt(storedId);
+                else nextId = clients.length ? Math.max(...clients.map(c=>c.id)) + 1 : 1;
+                renderTable();
+                return true;
+            } catch(e) { console.warn(e); }
+        }
+        return false;
+    }
+
+    // notificaciones elegantes
+    let toastTimeout;
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toastMsg');
+        toast.textContent = message;
+        toast.style.borderLeftColor = isError ? '#FF5C5C' : '#6C8CFF';
+        toast.style.background = isError ? 'rgba(30,10,10,0.9)' : 'rgba(0,0,0,0.85)';
+        toast.classList.add('show');
+        if(toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2800);
+    }
+
+    // renderizar tabla de forma super elegante
+    function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        if (!clients.length) {
+            tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><i class="fas fa-user-slash"></i> No hay clientes · pulsa "Insertar" para comenzar</td></tr>`;
+            return;
+        }
+
+        let html = '';
+        clients.forEach(client => {
+            html += `
+                <tr>
+                    <td><span class="id-badge">#${client.id}</span></td>
+                    <td><i class="fas fa-user-circle" style="margin-right: 8px; color:#8AAEFF;"></i> ${escapeHtml(client.name)}</td>
+                    <td><i class="fas fa-envelope" style="margin-right: 6px; font-size:0.8rem;"></i> ${escapeHtml(client.email)}</td>
+                    <td><i class="fas fa-phone-alt" style="margin-right: 6px;"></i> ${escapeHtml(client.phone)}</td>
+                    <td class="action-icons">
+                        <i class="fas fa-pen" data-id="${client.id}" data-action="edit"></i>
+                        <i class="fas fa-trash-alt" data-id="${client.id}" data-action="deleteRow"></i>
+                    </td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+
+        // eventos dinámicos para iconos de acción
+        document.querySelectorAll('i[data-action="edit"]').forEach(icon => {
+            icon.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(icon.getAttribute('data-id'));
+                openUpdateModalById(id);
+            });
+        });
+        document.querySelectorAll('i[data-action="deleteRow"]').forEach(icon => {
+            icon.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(icon.getAttribute('data-id'));
+                openDeleteModalById(id);
+            });
+        });
+    }
+
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // ----- LÓGICA CRUD -----
+    function addClient(name, email, phone) {
+        if(!name.trim() || !email.trim() || !phone.trim()) {
+            showToast("❌ Todos los campos son obligatorios", true);
+            return false;
+        }
+        if(!validateEmail(email)) {
+            showToast("⚠️ Correo electrónico no válido", true);
+            return false;
+        }
+        const newClient = { id: nextId++, name: name.trim(), email: email.trim(), phone: phone.trim() };
+        clients.push(newClient);
+        saveToLocal();
+        renderTable();
+        showToast(`✨ Cliente "${name}" agregado con éxito`);
+        return true;
+    }
+
+    function updateClient(id, name, email, phone) {
+        const index = clients.findIndex(c => c.id === id);
+        if(index === -1) { showToast("Cliente no encontrado", true); return false; }
+        if(!name.trim() || !email.trim() || !phone.trim()) { showToast("❌ Campos incompletos", true); return false; }
+        if(!validateEmail(email)) { showToast("Correo inválido", true); return false; }
+        clients[index] = { ...clients[index], name: name.trim(), email: email.trim(), phone: phone.trim() };
+        saveToLocal();
+        renderTable();
+        showToast(`✏️ Cliente #${id} actualizado correctamente`);
+        return true;
+    }
+
+    function deleteClientById(id) {
+        const clientName = clients.find(c => c.id === id)?.name;
+        clients = clients.filter(c => c.id !== id);
+        saveToLocal();
+        renderTable();
+        showToast(`🗑️ Cliente "${clientName || id}" eliminado`);
+    }
+
+    function validateEmail(email) {
+        return /^[^\s@]+@([^\s@.,]+\.)+[^\s@.,]{2,}$/.test(email);
+    }
+
+    // ----- MODALES INTERACTIVOS -----
+    const modalOverlay = document.getElementById('genericModal');
+    const deleteModalOverlay = document.getElementById('deleteModal');
+    let currentDeleteId = null;
+
+    function closeModals() {
+        modalOverlay.classList.remove('active');
+        deleteModalOverlay.classList.remove('active');
+        document.getElementById('modalName').value = '';
+        document.getElementById('modalEmail').value = '';
+        document.getElementById('modalPhone').value = '';
+        document.getElementById('editId').value = '';
+    }
+
+    function openInsertModal() {
+        document.getElementById('modalTitle').innerHTML = '<i class="fas fa-user-plus"></i> Nuevo cliente';
+        document.getElementById('editId').value = '';
+        document.getElementById('modalName').value = '';
+        document.getElementById('modalEmail').value = '';
+        document.getElementById('modalPhone').value = '';
+        modalOverlay.classList.add('active');
+    }
+
+    function openUpdateModalById(id) {
+        const client = clients.find(c => c.id === id);
+        if(!client) { showToast("Error: cliente no existe", true); return; }
+        document.getElementById('modalTitle').innerHTML = '<i class="fas fa-pen-fancy"></i> Actualizar cliente';
+        document.getElementById('editId').value = client.id;
+        document.getElementById('modalName').value = client.name;
+        document.getElementById('modalEmail').value = client.email;
+        document.getElementById('modalPhone').value = client.phone;
+        modalOverlay.classList.add('active');
+    }
+
+    function openDeleteModalById(id) {
+        const client = clients.find(c => c.id === id);
+        if(!client) return;
+        currentDeleteId = id;
+        document.getElementById('deleteClientName').innerText = client.name;
+        deleteModalOverlay.classList.add('active');
+    }
+
+    // confirmación principal del modal (insert/update)
+    function onConfirmModal() {
+        const editIdRaw = document.getElementById('editId').value;
+        const name = document.getElementById('modalName').value;
+        const email = document.getElementById('modalEmail').value;
+        const phone = document.getElementById('modalPhone').value;
+
+        if(editIdRaw === "") {
+            // modo insert
+            addClient(name, email, phone);
+            closeModals();
+        } else {
+            const idInt = parseInt(editIdRaw);
+            updateClient(idInt, name, email, phone);
+            closeModals();
+        }
+    }
+
+    function onConfirmDelete() {
+        if(currentDeleteId !== null) {
+            deleteClientById(currentDeleteId);
+            currentDeleteId = null;
+            deleteModalOverlay.classList.remove('active');
+        }
+    }
+
+    // eventos globales y botones principales
+    document.getElementById('insertMainBtn').addEventListener('click', openInsertModal);
+    document.getElementById('updateMainBtn').addEventListener('click', () => {
+        if(clients.length === 0) { showToast("📭 No hay clientes para actualizar", true); return; }
+        // Mostramos mensaje sutil: pedir al usuario que haga clic en lápiz
+        showToast("✏️ Haz clic en el ícono de edición (lápiz) junto al cliente que deseas modificar", false);
+    });
+    document.getElementById('deleteMainBtn').addEventListener('click', () => {
+        if(clients.length === 0) { showToast("📭 No hay clientes para eliminar", true); return; }
+        showToast("🗑️ Haz clic en el ícono de basura sobre el cliente a eliminar", false);
+    });
+    document.getElementById('showBtn').addEventListener('click', () => {
+        renderTable();
+        showToast(`📋 Mostrando ${clients.length} cliente(s) registrados`, false);
+        if(clients.length === 0) showToast("No hay clientes aún. Usa Insertar", false);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModals);
+    document.getElementById('confirmModalBtn').addEventListener('click', onConfirmModal);
+    document.getElementById('cancelDeleteBtn').addEventListener('click', () => { deleteModalOverlay.classList.remove('active'); currentDeleteId = null; });
+    document.getElementById('confirmDeleteBtn').addEventListener('click', onConfirmDelete);
+
+    // cerrar modales haciendo click fuera (opcional)
+    modalOverlay.addEventListener('click', (e) => { if(e.target === modalOverlay) closeModals(); });
+    deleteModalOverlay.addEventListener('click', (e) => { if(e.target === deleteModalOverlay) { deleteModalOverlay.classList.remove('active'); currentDeleteId = null; } });
+
+    // Inicialización con localStorage o datos de ejemplo
+    const hasLocal = loadFromLocal();
+    if(!hasLocal) {
+        initData();
+        saveToLocal();
+    } else {
+        // asegurar nextId coherente
+        if(clients.length) nextId = Math.max(...clients.map(c=>c.id)) + 1;
+        else nextId = 1;
+        renderTable();
+    }
+    // Ajuste final: si después de cargar no hay datos, nextId correcto
+    if(clients.length === 0) nextId = 1;
+    else nextId = Math.max(...clients.map(c=>c.id)) + 1;
+    saveToLocal();
+</script>
+</body>
+</html>

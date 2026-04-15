@@ -5,7 +5,7 @@ $nombre = $_POST['nombre'];
 $email = $_POST['email'];
 $telefono = $_POST['telefono'];
 
-$sql = "INSERT INTO proveedores (nombre, email, telefono)
+$sql = "INSERT INTO clientes (nombre, email, telefono)
         VALUES ('$nombre', '$email', '$telefono')";
 
 $conn->query($sql);

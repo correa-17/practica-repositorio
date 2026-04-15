@@ -1,0 +1,20 @@
+<?php
+include "conexion.php";
+
+$sql = "SELECT id, nombre FROM clientes";
+$result = $conn->query($sql);
+
+echo "<h1>Lista de Clientes</h1>";
+
+echo "<table border='1'>";
+echo "<tr><th>ID</th><th>Nombre</th></tr>";
+
+while ($row = $result->fetch_assoc()) {
+    echo "<tr>";
+    echo "<td>" . $row['id'] . "</td>";
+    echo "<td>" . $row['nombre'] . "</td>";
+    echo "</tr>";
+}
+
+echo "</table>";
+?>
